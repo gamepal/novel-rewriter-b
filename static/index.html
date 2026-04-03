@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novel Rewriter</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <span class="title">Novel Rewriter</span>
+        <a onclick="showView('projects')">项目列表</a>
+        <a onclick="showView('settings')">设置</a>
+    </nav>
+
+    <div class="container">
+        <!-- View: Project List -->
+        <div id="view-projects" class="view active">
+            <h2 style="margin: 16px 0">项目列表</h2>
+            <div class="card">
+                <h3>新建项目</h3>
+                <form id="create-form" class="mt-2">
+                    <div class="form-group">
+                        <label>项目名称</label>
+                        <input type="text" id="project-name" required placeholder="输入项目名称">
+                    </div>
+                    <div class="form-group">
+                        <label>上传小说 (TXT)</label>
+                        <input type="file" id="project-file" accept=".txt" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">创建项目</button>
+                </form>
+            </div>
+            <div id="project-list"></div>
+        </div>
+
+        <!-- View: Project Detail -->
+        <div id="view-detail" class="view">
+            <a onclick="showView('projects')" style="cursor:pointer">&larr; 返回列表</a>
+            <h2 id="detail-title" style="margin: 12px 0"></h2>
+
+            <div class="stages" id="stage-bar"></div>
+
+            <div class="card">
+                <div id="detail-status" class="mb-2"></div>
+                <div class="flex gap-2">
+                    <select id="provider-select"></select>
+                    <button class="btn btn-success" onclick="startProject()">开始改写</button>
+                    <button class="btn btn-primary" onclick="downloadOutput()">下载结果</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>章节列表</h3>
+                <div id="chapter-list" class="chapter-list mt-2"></div>
+            </div>
+        </div>
+
+        <!-- View: Settings -->
+        <div id="view-settings" class="view">
+            <h2 style="margin: 16px 0">API 设置</h2>
+            <div class="card">
+                <div class="flex" style="justify-content:space-between;align-items:center">
+                    <h3>API 提供商</h3>
+                    <button class="btn btn-primary btn-sm" onclick="showAddProvider()">添加提供商</button>
+                </div>
+                <div id="provider-list" class="mt-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add Provider -->
+    <div class="modal-overlay" id="modal-provider">
+        <div class="modal">
+            <h3>添加 API 提供商</h3>
+            <form id="provider-form">
+                <div class="form-group">
+                    <label>名称</label>
+                    <input type="text" id="prov-name" required placeholder="如：OpenAI、DeepSeek">
+                </div>
+                <div class="form-group">
+                    <label>类型</label>
+                    <select id="prov-type">
+                        <option value="openai_compat">OpenAI 兼容</option>
+                        <option value="anthropic">Anthropic</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="password" id="prov-key" required>
+                </div>
+                <div class="form-group">
+                    <label>Base URL (OpenAI 兼容需填写)</label>
+                    <input type="text" id="prov-url" placeholder="https://api.openai.com/v1">
+                </div>
+                <div class="form-group">
+                    <label>模型</label>
+                    <input type="text" id="prov-model" required placeholder="如：gpt-4o">
+                </div>
+                <div class="form-group">
+                    <label>最大上下文 Tokens</label>
+                    <input type="number" id="prov-tokens" value="128000">
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <button type="button" class="btn" onclick="hideModal('modal-provider')">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
