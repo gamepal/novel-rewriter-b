@@ -176,12 +176,51 @@ class Pipeline:
         self._notify("completed", "改写完成！")
 
     async def run_all(self, project_id: str, llm: LLMAdapter, max_context_tokens: int):
-        await self.run_stage1_parse(project_id)
-        await self.run_stage2_summarize(project_id, llm, max_context_tokens)
-        await self.run_stage3_synthesize(project_id, llm, max_context_tokens)
-        await self.run_stage4_outline(project_id, llm)
-        await self.run_stage5_rewrite(project_id, llm)
-        await self.run_stage6_merge(project_id)
+        """Run all 6 stages, resuming from where we left off."""
+        project = await self._db.get_project(project_id)
+        stage = project["stage"]
+        project_dir = self._project_dir(project_id)
+
+        # Determine which stages to skip based on current state
+        stage_order = [
+            ProjectStage.CREATED.value,
+            ProjectStage.PARSING.value,
+            ProjectStage.SUMMARIZING.value,
+            ProjectStage.SYNTHESIZING.value,
+            ProjectStage.OUTLINING.value,
+            ProjectStage.REWRITING.value,
+            ProjectStage.MERGING.value,
+        ]
+
+        # Find the stage to resume from
+        # If a stage was in progress (e.g. interrupted), we re-run it
+        # If completed, we skip all prior stages
+        current_idx = stage_order.index(stage) if stage in stage_order else 0
+
+        if current_idx <= 0 or not (project_dir / "chapters_raw.json").exists():
+            await self.run_stage1_parse(project_id)
+
+        if current_idx <= 1 or not (project_dir / "chunk_summaries.json").exists():
+            await self.run_stage2_summarize(project_id, llm, max_context_tokens)
+
+        if current_idx <= 2 or not (project_dir / "book_structure.json").exists():
+            await self.run_stage3_synthesize(project_id, llm, max_context_tokens)
+
+        if current_idx <= 3 or not (project_dir / "outline.json").exists():
+            await self.run_stage4_outline(project_id, llm)
+
+        if current_idx <= 4:
+            # For rewriting, detect how many chapters are already done
+            start_from = 1
+            rewritten_dir = project_dir / "rewritten"
+            if rewritten_dir.exists():
+                existing = list(rewritten_dir.glob("chapter_*.txt"))
+                if existing:
+                    start_from = len(existing) + 1
+            await self.run_stage5_rewrite(project_id, llm, start_from=start_from)
+
+        if current_idx <= 5:
+            await self.run_stage6_merge(project_id)
 
     async def rewrite_single_chapter(self, project_id: str, llm: LLMAdapter, chapter_number: int):
         project_dir = self._project_dir(project_id)

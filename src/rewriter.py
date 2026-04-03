@@ -56,7 +56,7 @@ async def rewrite_chapter(
     result = await llm.chat(messages, max_tokens=4096, temperature=0.7)
     target = outline_chapter.target_words
 
-    if abs(len(result) - target) > target * 0.6:
+    if abs(len(result) - target) > target * 0.2:
         logger.warning(
             f"Chapter {outline_chapter.chapter}: got {len(result)} chars, "
             f"target {target}. Retrying with emphasis."

@@ -41,7 +41,7 @@ def sample_structure():
 
 @pytest.mark.asyncio
 async def test_rewrite_chapter(mock_llm, sample_outline_chapter, sample_raw_chapters, sample_structure):
-    rewritten_text = "重写后的章节内容。" * 55  # ~550 chars, close enough
+    rewritten_text = "重写后的章节内容。" * 122  # ~1098 chars, within 20% of 1100
     mock_llm.set_responses([rewritten_text])
     result = await rewrite_chapter(
         mock_llm, sample_outline_chapter, sample_raw_chapters, sample_structure, None,

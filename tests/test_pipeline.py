@@ -106,7 +106,7 @@ async def test_full_pipeline_small_novel(pipeline_setup):
 
     chapter_responses = []
     for i in range(3):
-        chapter_responses.append("重写的章节内容。" * 55)  # rewrite
+        chapter_responses.append("重写的章节内容。" * 122)  # rewrite (~1098 chars, within 20% of 1100)
         chapter_responses.append(f"第{i+1}章摘要。")       # summary
 
     all_responses = [
